@@ -27,6 +27,21 @@ def check_move():
 # check_move()
 
 @dataclass
+class Observation:
+    thief:str
+    doors_out:list
+    guard_nearby:list
+    vault_open:bool
+    has_painting:bool
+    turn:int
+
+@dataclass
+class Action:
+    kind:str
+    target:str=""
+
+
+@dataclass
 class Museum:
     seed:int
     thief:str='lobby'
@@ -47,8 +62,8 @@ class Museum:
 
     def observe(self)->dict:
         """only sees what the theif knows"""
-        return {'turn':self.turn,'thief':self.thief,'doors_out':ROOMS.get(self.thief,[]),'guard_nearby':[self.guard] if self.can_move(self.thief, self.guard) else [],
-                'vault_open':self.vault_open,'has_painting':self.has_painting}
+        return Observation(turn=self.turn,thief=self.thief,doors_out=ROOMS.get(self.thief,[]),guard_nearby=[self.guard] if self.can_move(self.thief, self.guard) else [],
+                vault_open=self.vault_open,has_painting=self.has_painting)
 
     def check(self,action,target='')->str:
         if self.outcome:
@@ -77,7 +92,10 @@ class Museum:
         return "unkown action"
 
 
-    def step(self,action,target):
+    def step(self,a:Action):
+        action=a.kind
+        target=a.target
+        
         if self.outcome:
             raise RuntimeError('night is over')
 
